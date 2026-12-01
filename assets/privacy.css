@@ -1,0 +1,31 @@
+.dr-legal-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:22px 0;border-top:1px solid #53717d;margin-top:26px}
+.dr-legal-links a,.dr-legal-links button{color:#e5f3f5!important;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center;background:none;border:0;padding:0;cursor:pointer}
+.dr-legal-links :focus-visible,.dr-privacy-banner :focus-visible,.dr-policy :focus-visible{outline:3px solid #19b8c7;outline-offset:4px}
+.dr-privacy-banner{position:fixed;z-index:500;left:24px;bottom:24px;width:min(440px,calc(100% - 48px));max-height:65vh;overflow:auto;background:#fff;color:#15313e;border:1px solid #afc6cd;border-radius:18px;box-shadow:0 12px 48px #001d3140;padding:22px;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+.dr-privacy-banner[hidden]{display:none}
+.dr-privacy-banner h2{color:inherit;font-size:21px;line-height:1.25;margin:0 0 10px;letter-spacing:-.3px}
+.dr-privacy-banner p{color:inherit;font-size:14px;line-height:1.6;margin:0 0 15px}
+.dr-privacy-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dr-privacy-actions button{font:inherit;font-size:14px;font-weight:700;line-height:1.3;min-height:48px;border:1px solid #0c6b73;border-radius:10px;background:#f0f7f7;color:#124b54;padding:11px 9px;cursor:pointer}
+.dr-privacy-actions button:hover{background:#dceff0}
+.dr-privacy-banner .dr-privacy-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 0;font-size:12px;align-items:center}
+.dr-privacy-links a,.dr-privacy-links button{color:#195e69;font:inherit;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.dr-privacy-links button{background:none;border:0;cursor:pointer;padding:0;margin-left:auto}
+.ds-page .dr-privacy-banner{--privacy-text:#15313e;--privacy-bg:#fff;background:var(--privacy-bg);color:var(--privacy-text)}
+.ds-page .dr-privacy-banner h2{color:var(--privacy-text)!important;font-size:21px!important;line-height:1.25!important;margin:0 0 10px!important}
+.ds-page .dr-privacy-banner p{color:var(--privacy-text)!important;font-size:14px!important;line-height:1.6!important}
+.ds-page .dr-privacy-links a,.ds-page .dr-privacy-links button{color:#195e69!important}
+html[data-theme="dark"] .dr-privacy-banner{--privacy-text:#e5f3f5;--privacy-bg:#102a37;border-color:#547380}
+html[data-theme="dark"] .dr-privacy-links a,html[data-theme="dark"] .dr-privacy-links button{color:#9de5e8!important}
+.dr-policy{max-width:900px;margin-inline:auto;padding-block:44px 64px;overflow-wrap:anywhere}
+.dr-policy h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:12px 0 20px}
+.dr-policy h2{font-size:clamp(23px,3vw,29px);line-height:1.25;margin:36px 0 14px}
+.dr-policy p,.dr-policy li{line-height:1.8}
+.dr-policy ul{padding-left:24px}.dr-policy li+li{margin-top:8px}
+.dr-policy-nav{display:flex;flex-wrap:wrap;gap:10px 22px;margin-block:22px}
+.dr-policy a{text-decoration:underline;text-underline-offset:4px}
+.dr-policy-meta{font-size:14px}.dr-policy-card{padding:22px;border:1px solid var(--ds-line,#b7cbd0);border-radius:16px;background:var(--ds-soft,#f0f5f5)}
+.dr-policy table{width:100%;border-collapse:collapse;font-size:14px}.dr-policy th,.dr-policy td{padding:12px;text-align:left;border:1px solid #a8bdc5;vertical-align:top}
+.dr-policy-table{overflow:auto}.dr-form-privacy{max-width:75ch;font-size:14px;line-height:1.7}.dr-form-privacy a{text-decoration:underline}
+html[data-theme="dark"] .dr-policy-card{background:#102a37;color:#e7f3f7}
+@media(max-width:600px){.dr-privacy-banner{left:12px;bottom:calc(68px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);padding:16px;max-height:52vh}.dr-privacy-banner p{font-size:13px}.dr-legal-links{gap:4px 16px}.dr-policy th,.dr-policy td{padding:8px}}

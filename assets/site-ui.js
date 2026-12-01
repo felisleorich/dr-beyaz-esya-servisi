@@ -72,7 +72,7 @@
   else init();
 })();
 
-/* Analytics bootstrap with a persistent internal/test-device exclusion. */
+/* Basic consent mode: no Google measurement request before explicit permission. */
 (function () {
   'use strict';
 
@@ -98,28 +98,33 @@
   }
 
   updateInternalFlagFromUrl();
-  window.DR_ANALYTICS_DISABLED = isInternalDevice() || !/^(www\.)?drbeyazesyaservisi\.com$/.test(window.location.hostname);
-  window['ga-disable-' + measurementId] = !!window.DR_ANALYTICS_DISABLED;
-
-  if (window.DR_ANALYTICS_DISABLED) return;
-
-  var analyticsUrl = new URL(window.location.href);
-  ['marka', 'mahalle', 'ilce', 'cihaz', 'sorun', 'text', 'telefon', 'ad', 'q', 'query', 'search'].forEach(function (key) {
-    analyticsUrl.searchParams.delete(key);
-  });
-  analyticsUrl.hash = '';
-
-  window.dataLayer = window.dataLayer || [];
-  if (typeof window.gtag !== 'function') {
+  function update() {
+    window.DR_ANALYTICS_DISABLED = isInternalDevice() || !/^(www\.)?drbeyazesyaservisi\.com$/.test(window.location.hostname) ||
+      !window.drPrivacy || !window.drPrivacy.allowsAnalytics();
+    window['ga-disable-' + measurementId] = !!window.DR_ANALYTICS_DISABLED;
+    if (window.DR_ANALYTICS_DISABLED || window.DR_ANALYTICS_STARTED) return;
+    window.DR_ANALYTICS_STARTED = true;
+    var analyticsUrl = new URL(window.location.href);
+    // Do not send free-text form fields, search text, URL identifiers or fragments.
+    analyticsUrl.search = '';
+    analyticsUrl.hash = '';
+    var referrer = '';
+    try { var ref = new URL(document.referrer); referrer = ref.origin + ref.pathname; } catch (e) {}
+    window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    window.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     window.gtag('js', new Date());
-    window.gtag('config', measurementId, { send_page_view: true, page_location: analyticsUrl.href });
-
+    window.gtag('set', { page_location: analyticsUrl.href, page_referrer: referrer });
+    window.gtag('config', measurementId, { send_page_view: true, page_location: analyticsUrl.href, page_referrer: referrer,
+      allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 15552000, cookie_update: false });
     var script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(measurementId);
     document.head.appendChild(script);
   }
+  update();
+  window.addEventListener('dr:privacychange', update);
 })();
 
 /* Track phone and WhatsApp conversion clicks with page and placement context. */

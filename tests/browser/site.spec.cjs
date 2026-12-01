@@ -1,6 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 test.beforeEach(async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('dr-privacy-choice',JSON.stringify({version:1,analytics:false,savedAt:Date.now()})));
   // Tests inspect the site, without generating analytics visits or contacting customers.
   await page.route(/google-analytics\.com|googletagmanager\.com|doubleclick\.net/,route=>route.abort());
 });

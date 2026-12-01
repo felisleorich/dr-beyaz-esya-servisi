@@ -47,6 +47,10 @@ for p in sorted(files):
             if bad: errors.append([name,label])
         for feature in ['data-site-search','site-search.css?v=20261028a','site-search.js?v=20261028a']:
             if s.count(feature)!=1: errors.append([name,'search must be included once',feature])
+        for feature in ['assets/privacy.js?v=20261202a','assets/privacy.css?v=20261202a','class="wrap dr-legal-links"']:
+            if s.count(feature)!=1: errors.append([name,'privacy controls must be included once',feature])
+        if s.find('assets/privacy.js') > s.find('assets/site-ui.js'):
+            errors.append([name,'privacy must initialize before measurement'])
         for h in re.findall(r'<h[1-3]\b[^>]*>(.*?)</h[1-3]>',s,re.S):
             if 'beyaz eşya servisi' in h: errors.append([name,'service heading capitalization'])
         if 'Yeni Mahallesi' in s: errors.append([name,'use Yeni Mahalle'])
