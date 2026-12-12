@@ -105,9 +105,24 @@
     if (window.DR_ANALYTICS_DISABLED || window.DR_ANALYTICS_STARTED) return;
     window.DR_ANALYTICS_STARTED = true;
     var analyticsUrl = new URL(window.location.href);
-    // Do not send free-text form fields, search text, URL identifiers or fragments.
+    // Preserve only the known, non-personal Google Business Profile campaign.
+    // Never forward free text, form fields, click IDs, arbitrary tags or fragments.
+    var params = analyticsUrl.searchParams;
+    function hasSingleValue(key, value) {
+      var values = params.getAll(key);
+      return values.length === 1 && values[0] === value;
+    }
+    var isBusinessProfile = hasSingleValue('utm_source', 'google') &&
+      hasSingleValue('utm_medium', 'organic') && hasSingleValue('utm_campaign', 'gbp');
+    var fromWebsiteButton = hasSingleValue('utm_content', 'website');
     analyticsUrl.search = '';
     analyticsUrl.hash = '';
+    if (isBusinessProfile) {
+      analyticsUrl.searchParams.set('utm_source', 'google');
+      analyticsUrl.searchParams.set('utm_medium', 'organic');
+      analyticsUrl.searchParams.set('utm_campaign', 'gbp');
+      if (fromWebsiteButton) analyticsUrl.searchParams.set('utm_content', 'website');
+    }
     var referrer = '';
     try { var ref = new URL(document.referrer); referrer = ref.origin + ref.pathname; } catch (e) {}
     window.dataLayer = window.dataLayer || [];

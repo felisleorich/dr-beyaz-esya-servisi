@@ -59,6 +59,23 @@ test('Permission starts measurement once, strips private URL data and can be wit
   expect(requests).toHaveLength(2);
 });
 
+test('Google Business Profile tags survive only after consent and private data stays out',async({page})=>{
+  const requests=await productionFixture(page);
+  const tags='utm_source=google&utm_medium=organic&utm_campaign=gbp';
+  await page.goto(origin+'/?'+tags+'&utm_content=website&utm_term=PRIVATE&telefon=SECRET&gclid=CLICKID#PRIVATE');
+  expect(requests).toEqual([]);
+  await page.getByRole('button',{name:'Ölçüme izin ver',exact:true}).click();
+  await expect.poll(()=>requests.length).toBe(1);
+  const locationForAnalytics=()=>page.evaluate(()=>window.dataLayer.find(x=>x[0]==='config')[2].page_location);
+  expect(await locationForAnalytics()).toBe(origin+'/?'+tags+'&utm_content=website');
+  await page.goto(origin+'/?'+tags+'&utm_content=PRIVATE');
+  expect(await locationForAnalytics()).toBe(origin+'/?'+tags);
+  await page.goto(origin+'/?'+tags+'&utm_campaign=PRIVATE&utm_content=website');
+  expect(await locationForAnalytics()).toBe(origin+'/');
+  await page.goto(origin+'/?utm_source=other&utm_medium=organic&utm_campaign=gbp');
+  expect(await locationForAnalytics()).toBe(origin+'/');
+});
+
 test('Expired permission and unavailable storage fail closed',async({page})=>{
   const requests=await productionFixture(page);
   await page.addInitScript(({key})=>localStorage.setItem(key,JSON.stringify({version:1,analytics:true,savedAt:Date.now()-181*86400000})),{key});
