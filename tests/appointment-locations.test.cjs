@@ -1,0 +1,44 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const read = file => readFileSync(file, 'utf8');
+
+function appointments(file) {
+  const links = Array.from(read(file).matchAll(/href="(iletisim\.html(?:\?[^"]*)?#randevu)"/g),
+    m => new URL(m[1].replaceAll('&amp;', '&'), 'https://drbeyazesyaservisi.com/').searchParams);
+  assert.ok(links.length > 0, file);
+  return links;
+}
+
+test('District and appliance links preserve their selection without guessing the neighbourhood', () => {
+  const devices = {'camasir-makinesi':'Çamaşır makinesi', 'bulasik-makinesi':'Bulaşık makinesi', buzdolabi:'Buzdolabı', klima:'Klima', kombi:'Kombi'};
+  for (const district of ['Pendik','Tuzla','Kartal']) {
+    const slug = district.toLowerCase();
+    for (const params of appointments(slug + '-beyaz-esya-servisi.html')) {
+      assert.equal(params.get('ilce'), district);
+      assert.notEqual(params.get('mahalle'), district);
+    }
+    if (district === 'Pendik') continue;
+    for (const [key, label] of Object.entries(devices)) {
+      const links = appointments(slug + '-' + key + '-servisi.html');
+      assert.ok(links.some(p => !p.has('mahalle')));
+      for (const params of links) {
+        assert.equal(params.get('ilce'), district);
+        assert.equal(params.get('cihaz'), label);
+      }
+    }
+  }
+});
+
+test('Coastal Pendik and Aydınlı service shortcuts carry the right fields', () => {
+  for (const [slug, name] of [['bati','Batı'],['dogu','Doğu'],['sapanbaglari','Sapanbağları']]) {
+    const washer = slug === 'bati';
+    for (const params of appointments(slug + (washer ? '-camasir-makinesi-servisi.html' : '-buzdolabi-servisi.html'))) {
+      assert.equal(params.get('ilce'), 'Pendik');
+      assert.equal(params.get('mahalle'), name);
+      assert.equal(params.get('cihaz'), washer ? 'Çamaşır makinesi' : 'Buzdolabı');
+    }
+  }
+  assert.ok(appointments('tuzla-buzdolabi-servisi.html').some(p => p.get('mahalle') === 'Aydınlı'));
+  assert.match(read('iletisim.html'), /<option>Ocak<\/option>/);
+});
