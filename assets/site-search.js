@@ -20,7 +20,7 @@
   function rank(records, query, language) {
     var words = queryWords(query).map(stem);
     if (!words.length) return [];
-    return records.map(function (record) {
+    var results = records.map(function (record) {
       var title = normalize(record.title);
       var primary = (title + ' ' + normalize(record.url.replace(/\.html$/, ''))).split(' ').map(stem);
       var secondary = normalize(record.description).split(' ').map(stem);
@@ -47,6 +47,23 @@
     }).filter(Boolean).sort(function (a, b) {
       return b.score - a.score || a.record.title.localeCompare(b.record.title, 'tr');
     }).map(function (item) { return item.record; });
+    var phrase = normalize(query);
+    if (/\b(model|modelim|modeli|etiket\w*|e nr|enr|seri no|seri numara\w*)\b/.test(phrase)) {
+      results.unshift({
+        url: 'ariza-rehberi.html#model-numarasi',
+        title: 'Model numaramı nerede bulurum?',
+        description: 'Cihazınızın etiket yerini bulun. Model kodu ile seri numarasını ayırt edin.',
+        category: 'guide', lang: 'tr'
+      });
+    } else if (/\b(gunluk bakim|bakim rehberi|ev aletleri|cihaz bakimi)\b/.test(phrase)) {
+      results.unshift({
+        url: 'ariza-rehberi.html#gunluk-bakim',
+        title: 'Ev aletleri için günlük bakım rehberi',
+        description: '17 cihaz için doğru kullanım, sık yapılan hatalar ve servis gerektiren belirtiler.',
+        category: 'guide', lang: 'tr'
+      });
+    }
+    return results;
   }
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { normalize: normalize, rank: rank }; return;
@@ -100,7 +117,7 @@
     field.append(input, submit); form.append(label, field);
     var hint = element('p', 'sx-hint', copy.hint); hint.id = id + '-hint';
     var examples = element('div', 'sx-examples'); examples.setAttribute('aria-label', copy.suggestions);
-    (english ? ['Refrigerator', 'Washing machine', 'Pendik'] : ['Arçelik çamaşır', 'Yeni Mahalle', 'Buzdolabı soğutmuyor']).forEach(function (query) {
+    (english ? ['Refrigerator', 'Washing machine', 'Pendik'] : ['Arçelik çamaşır', 'Yeni Mahalle', 'Buzdolabı soğutmuyor', 'Model numarası']).forEach(function (query) {
       var button = element('button', 'sx-chip', query); button.type = 'button';
       button.addEventListener('click', function () { input.value = query; render(); input.focus(); }); examples.append(button);
     });
