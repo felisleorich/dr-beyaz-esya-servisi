@@ -175,6 +175,14 @@
     if (!link) return;
 
     var href = link.getAttribute('href') || '';
+    // Use only labels printed on the site. Never collect form values or address parameters.
+    var area = link.getAttribute('data-service-area');
+    if (area && window.DR_ANALYTICS_DISABLED === false) {
+      sendEvent('service_area_select', {
+        service_area: area,
+        selection_type: href.indexOf('iletisim.html') === 0 ? 'appointment' : 'neighborhood'
+      });
+    }
     var method = href.indexOf('tel:') === 0 ? 'phone' : (href.indexOf('wa.me/') !== -1 ? 'whatsapp' : '');
     if (!method) return;
 
