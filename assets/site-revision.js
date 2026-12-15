@@ -19,6 +19,18 @@
    if(match)field.value=match.value;
   }else field.value=value.slice(0,100);
  });
+ var areaList=document.getElementById('neighborhood-options');
+ if(areaList){
+  var neighborhoods={"Tuzla":["Akfırat","Anadolu","Aydınlı","Aydıntepe","Cami","Evliya Çelebi","Fatih","İçmeler","İstasyon","Mescit","Mimar Sinan","Orhanlı","Orta","Postane","Şifa","Tepeören","Yayla"],"Kartal":["Atalar","Cevizli","Cumhuriyet","Çavuşoğlu","Esentepe","Gümüşpınar","Hürriyet","Karlıktepe","Kordonboyu","Orhantepe","Orta","Petrol-İş","Soğanlık Yeni","Topselvi","Uğur Mumcu","Yakacık Çarşı","Yakacık Yeni","Yalı","Yukarı","Yunus"]};
+  neighborhoods.Pendik=Array.from(areaList.options,function(item){return item.value;});
+  function updateAreas(){
+   var names=neighborhoods[form.elements.ilce.value]||[];
+   areaList.replaceChildren();
+   names.forEach(function(name){var option=document.createElement('option');option.value=name;areaList.appendChild(option);});
+  }
+  updateAreas();
+  form.elements.ilce.addEventListener('change',function(){form.elements.mahalle.value='';updateAreas();});
+ }
  var today=new Date();var localDate=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
  form.elements.tarih.min=localDate;
  var result=document.getElementById('appointment-result');var message=document.getElementById('appointment-message');var send=document.getElementById('appointment-send');
