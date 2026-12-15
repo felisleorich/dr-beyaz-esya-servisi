@@ -10,6 +10,7 @@
       .split(/\s+/).filter(function (w) { return w.length > 1 && !/^(ve|icin|bir|neden|nasil)$/.test(w); }).slice(0, 12);
   }
   function stem(word) {
+    if (/^bakim(i|ini|inda|lari)?$/.test(word)) return 'bakim';
     if (/^sogut/.test(word)) return 'sogut';
     if (/^isit/.test(word)) return 'isit';
     if (/^calis/.test(word)) return 'calis';
