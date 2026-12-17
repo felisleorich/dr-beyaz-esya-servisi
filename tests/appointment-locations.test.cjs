@@ -42,3 +42,20 @@ test('Coastal Pendik and Aydınlı service shortcuts carry the right fields', ()
   assert.ok(appointments('tuzla-buzdolabi-servisi.html').some(p => p.get('mahalle') === 'Aydınlı'));
   assert.match(read('iletisim.html'), /<option>Ocak<\/option>/);
 });
+
+test('Local service cards keep the visitor in the selected district', () => {
+  for (const area of ['kartal','tuzla','kurtkoy']) {
+    const html = read(area + '-beyaz-esya-servisi.html');
+    for (const device of ['camasir-makinesi','bulasik-makinesi','buzdolabi','klima','kombi']) {
+      const file = area + '-' + device + '-servisi.html';
+      assert.ok(html.includes('class="ds-card-link" href="' + file + '"'), file);
+    }
+  }
+  for (const page of ['kurtkoy-beyaz-esya-servisi.html','kurtkoy-kombi-servisi.html']) {
+    for (const p of appointments(page)) {
+      assert.equal(p.get('ilce'), 'Pendik');
+      assert.equal(p.get('mahalle'), 'Kurtköy');
+      if (page.includes('kombi')) assert.equal(p.get('cihaz'), 'Kombi');
+    }
+  }
+});
