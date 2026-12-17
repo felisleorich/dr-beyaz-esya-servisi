@@ -11,7 +11,57 @@
   var preferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   root.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : preferred);
 
+  function prepareServiceLinks() {
+    if (english || document.getElementById('appointment-form')) return;
+    var links = Array.from(document.querySelectorAll('a[href^="iletisim.html"][href$="#randevu"]'));
+    var forms = links.map(function (link) { return new URL(link.href).searchParams; });
+    var page = location.pathname.split('/').pop();
+    var params = forms.find(function (item) { return item.size && !item.has('mahalle'); }) ||
+      forms.find(function (item) { return item.size; }) || new URLSearchParams();
+    var heading = document.querySelector('main h1');
+    if (page.endsWith('-ozel-servis.html') && heading && !params.has('marka')) {
+      var brand = heading.textContent.match(/^(.+?) Özel Servis\.?$/);
+      if (brand) params.set('marka', brand[1]);
+    }
+    var devices = {
+      'buzdolabi': 'Buzdolabı', 'bulasik-makinesi': 'Bulaşık makinesi',
+      'camasir-makinesi': 'Çamaşır makinesi', 'kurutma-makinesi': 'Kurutma makinesi',
+      'derin-dondurucu': 'Derin dondurucu', 'firin': 'Fırın', 'klima': 'Klima', 'kombi': 'Kombi'
+    };
+    if (!params.size) {
+      var device = Object.keys(devices).find(function (slug) { return page.startsWith(slug + '-'); });
+      if (device) params.set('cihaz', devices[device]);
+    }
+    if (params.get('cihaz') === 'Fırın ve ocak') params.set('cihaz', 'Fırın');
+    if (params.has('marka') && !params.has('mahalle')) params.delete('ilce');
+    if (params.has('mahalle') && !params.has('ilce')) params.set('ilce', 'Pendik');
+    if (params.size) {
+      links.forEach(function (link, index) {
+        var own = forms[index];
+        if (own.has('mahalle') && own.get('mahalle') !== params.get('mahalle')) return;
+        link.href = 'iletisim.html?' + params.toString() + '#randevu';
+      });
+    }
+    var chat = document.querySelector('main a[href^="https://wa.me/905428912225"]');
+    if (!chat) return;
+    var target = new URL(chat.href);
+    if (params.size) {
+      var lines = ['Merhaba, servis için uygunluk bilgisi almak istiyorum.'];
+      var area = [params.get('ilce'), params.get('mahalle')].filter(Boolean).join(' / ');
+      lines.push('Cihaz: ' + (params.get('cihaz') || ''));
+      lines.push('Marka ve model: ' + (params.get('marka') || ''));
+      lines.push(area ? 'Bölge: ' + area : 'İlçe ve mahalle: ');
+      if (area && !params.has('mahalle')) lines.push('Mahalle: ');
+      lines.push('Arıza: ', 'Uygun olduğum saat: ');
+      target.searchParams.set('text', lines.join('\n'));
+    }
+    document.querySelectorAll('a[href^="https://wa.me/905428912225"]').forEach(function (link) {
+      if (link === chat || link.closest('.mobile-actions, footer, .ds-end')) link.href = target.href;
+    });
+  }
+
   function init() {
+    prepareServiceLinks();
     var menu = document.querySelector('.header .menu');
     var nav = document.querySelector('.header .nav nav');
     var theme = document.querySelector('.header .theme-toggle');

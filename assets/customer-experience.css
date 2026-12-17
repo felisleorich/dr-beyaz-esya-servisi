@@ -148,3 +148,28 @@ html[data-theme=dark] .ds-page .ds-top{background:#153b40;color:#e7f5f2}
  .dx-device-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:24px}.dx-device-links a{font-size:12px;padding:11px 12px;min-height:48px}
  .dx-guide-grid{grid-template-columns:1fr;gap:16px}.dx-guide-grid article{padding:24px}.ds-page .dx-guide-grid h3{font-size:23px}.dx-guide-grid p{font-size:14px}.dx-guide-grid .ds-text-link{font-size:13px}
 }
+
+/* Compact small-screen service sections while retaining the full FAQ and policy text. */
+@media (max-width: 650px) {
+  .ds-page main .ds-section,
+  .ds-page .ds-end,
+  .ds-page main .ds-guarantee { padding-block: 32px; }
+  .ds-page main .ds-section-head { gap: 10px; margin-bottom: 18px; }
+  .ds-page main :is(.rv-two, .ds-care-grid, .ds-faq-layout, .rv-tiles) { gap: 12px; }
+  .ds-page main :is(.rv-panel, .ds-care-grid article, .rv-note) { padding: 18px; }
+  .ds-page main .ds-faq-layout .rv-note ul { margin-block: 8px; }
+  .ds-page main .ds-guarantee-grid { gap: 16px; }
+  .ds-page main .ds-guarantee .ds-year {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: left;
+  }
+  .ds-page main .ds-year strong { font-size: 54px; line-height: 1; }
+  .ds-page main .ds-year span { margin: 0; font-size: 12px; }
+  .ds-page main .ds-guarantee h2 + p:has(+ p + .ds-independent) { display: none; }
+  .ds-page main .ds-care-grid article h3 { margin-block: 6px; }
+  .ds-page main .ds-care-grid article p { margin: 0; }
+  .ds-page main .rv-tiles a { min-height: 52px; padding: 14px 16px; }
+}

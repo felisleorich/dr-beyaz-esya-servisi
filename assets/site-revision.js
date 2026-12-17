@@ -12,6 +12,9 @@
  }
  form.addEventListener('input',function(){if(!started){started=true;trackAppointment('appointment_start');}});
  var params=new URLSearchParams(location.search);
+ if(!params.has('ilce') && !params.has('mahalle')){
+  form.elements.ilce.add(new Option('İlçe seçin', '', true, true), 0);
+ }
  ['marka','mahalle','ilce','cihaz'].forEach(function(key){
   var value=params.get(key),field=form.elements[key];if(!value||!field)return;
   if(field.tagName==='SELECT'){
