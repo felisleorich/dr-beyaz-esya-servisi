@@ -18,6 +18,15 @@
     if (/^makin/.test(word)) return 'makin';
     return word;
   }
+  var appliances = [
+    'Kurutmalı çamaşır makinesi', 'Robot süpürge', 'Mikrodalga fırın',
+    'Buzdolabı', 'Derin dondurucu', 'Çamaşır makinesi', 'Bulaşık makinesi',
+    'Kurutma makinesi', 'Fırın', 'Klima', 'Kombi', 'Elektrikli süpürge',
+    'Su ısıtıcısı', 'Kahve makinesi', 'Ütü', 'Blender', 'Doğrayıcı'
+  ];
+  function guideId(section, appliance) {
+    return appliance ? section + '-' + normalize(appliance).replace(/ /g, '-') : section;
+  }
   function rank(records, query, language) {
     var words = queryWords(query).map(stem);
     if (!words.length) return [];
@@ -48,18 +57,22 @@
     }).filter(Boolean).sort(function (a, b) {
       return b.score - a.score || a.record.title.localeCompare(b.record.title, 'tr');
     }).map(function (item) { return item.record; });
-    var phrase = normalize(query);
+    var phrase = normalize(query).replace(/\bbuz dolabi\b/g, 'buzdolabi').replace(/makina/g, 'makine');
+    var appliance = appliances.find(function (name) {
+      var key = normalize(name).replace(/ makinesi$/, '').replace('mikrodalga firin', 'mikrodalga');
+      return (' ' + phrase + ' ').includes(' ' + key + ' ');
+    });
     if (/\b(model|modelim|modeli|etiket\w*|e nr|enr|seri no|seri numara\w*)\b/.test(phrase)) {
       results.unshift({
-        url: 'ariza-rehberi.html#model-numarasi',
-        title: 'Model numaramı nerede bulurum?',
+        url: 'ariza-rehberi.html#' + guideId('model-numarasi', appliance),
+        title: appliance ? appliance + ' model etiketi nerede?' : 'Model numaramı nerede bulurum?',
         description: 'Cihazınızın etiket yerini bulun. Model kodu ile seri numarasını ayırt edin.',
         category: 'guide', lang: 'tr'
       });
     } else if (/\b(gunluk bakim|bakim rehberi|ev aletleri|cihaz bakimi)\b/.test(phrase)) {
       results.unshift({
-        url: 'ariza-rehberi.html#gunluk-bakim',
-        title: 'Ev aletleri için günlük bakım rehberi',
+        url: 'ariza-rehberi.html#' + guideId('gunluk-bakim', appliance),
+        title: appliance ? appliance + ' için günlük bakım' : 'Ev aletleri için günlük bakım rehberi',
         description: '17 cihaz için doğru kullanım, sık yapılan hatalar ve servis gerektiren belirtiler.',
         category: 'guide', lang: 'tr'
       });
@@ -182,7 +195,26 @@
     });
     return { input: input, render: render };
   }
+  function initGuideLinks() {
+    var panels = document.querySelectorAll('#model-numarasi details, #gunluk-bakim details');
+    if (!panels.length) return;
+    panels.forEach(function (panel) {
+      var name = panel.querySelector('summary').textContent.trim();
+      panel.id = guideId(panel.closest('section').id, name);
+      panel.style.scrollMarginTop = '7rem';
+    });
+    function reveal() {
+      var target = document.getElementById(location.hash.slice(1));
+      if (!target || !target.matches('#model-numarasi details, #gunluk-bakim details')) return;
+      target.open = true;
+      target.scrollIntoView({ block: 'start' });
+    }
+    window.addEventListener('hashchange', reveal);
+    reveal();
+    return reveal;
+  }
   function init() {
+    var revealGuide = initGuideLinks();
     var page = document.querySelector('[data-sx-page]');
     if (page) {
       var search = mount(page, false);
@@ -204,10 +236,16 @@
           var body = element('div', 'sx-dialog-body'); body.append(element('p', 'sx-intro', copy.intro));
           var content = element('div'); body.append(content); dialog.append(header, body);
           modalSearch = mount(content, true);
+          content.addEventListener('click', function (event) {
+            var link = event.target.closest('a.sx-result');
+            if (!link || link.pathname !== location.pathname || !link.hash || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            dialog.close();
+            if (revealGuide && link.hash === location.hash) revealGuide();
+          });
           var all = element('a', 'sx-all', copy.all + ' ↗'); all.href = new URL('arama.html', siteRoot).href;
           all.addEventListener('click', function () { all.href = new URL('arama.html', siteRoot).href + '#q=' + encodeURIComponent(modalSearch.input.value.trim()); });
           body.append(all); document.body.append(dialog);
-          dialog.addEventListener('close', function () { document.documentElement.classList.remove('sx-open'); if (opener && opener.isConnected) opener.focus(); });
+          dialog.addEventListener('close', function () { document.documentElement.classList.remove('sx-open'); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
           dialog.addEventListener('click', function (e) {
             var rect = dialog.getBoundingClientRect();
             if (e.target === dialog && (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)) dialog.close();
