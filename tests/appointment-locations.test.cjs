@@ -59,3 +59,12 @@ test('Local service cards keep the visitor in the selected district', () => {
     }
   }
 });
+
+test('Kurtköy directory links all eight cards to local services', () => {
+  const cards = Array.from(read('kurtkoy-hizmetler.html').matchAll(/class="ds-card-link" href="([^"]+)"/g), m => m[1]);
+  assert.equal(new Set(cards).size, 8);
+  for (const file of cards) {
+    assert.match(file, /^kurtkoy-.*-servisi\.html$/);
+    assert.ok(appointments(file).some(p => p.get('mahalle') === 'Kurtköy' && p.get('cihaz')));
+  }
+});
